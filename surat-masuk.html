@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Masuk - Sistem Arsip Sekolah</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-school"></i>
+                    <h2>Arsip Sekolah</h2>
+                </div>
+            </div>
+            <nav>
+                <ul class="sidebar-menu">
+                    <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="surat-masuk.html" class="active"><i class="fas fa-inbox"></i> Surat Masuk</a></li>
+                    <li><a href="surat-keluar.html"><i class="fas fa-paper-plane"></i> Surat Keluar</a></li>
+                    <li><a href="dokumen.html"><i class="fas fa-file-alt"></i> Arsip Dokumen</a></li>
+                    <li><a href="laporan.html"><i class="fas fa-chart-bar"></i> Laporan</a></li>
+                    <li class="admin-only"><a href="users.html"><i class="fas fa-users"></i> Manajemen User</a></li>
+                    <li><a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">AD</div>
+                <div class="user-details">
+                    <h4 id="userName">Loading...</h4>
+                    <p id="userRole">...</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Surat Masuk</h1>
+                <p>Manajemen arsip surat masuk</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="search-box" style="margin:0; max-width:400px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Cari nomor, perihal, atau pengirim...">
+                    </div>
+                    <button class="btn btn-primary" id="addBtn"
+                        onclick="openModal('formModal'); document.getElementById('editId').value='';">
+                        <i class="fas fa-plus"></i> Tambah Surat
+                    </button>
+                </div>
+
+                <div class="filter-panel">
+                    <div class="filter-row">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Status</label>
+                            <select class="form-control" id="filterStatus">
+                                <option value="">Semua Status</option>
+                                <option value="baru">Baru</option>
+                                <option value="diproses">Diproses</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nomor Surat</th>
+                                <th>Tgl Surat</th>
+                                <th>Tgl Diterima</th>
+                                <th>Pengirim</th>
+                                <th>Perihal</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suratMasukTable">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Form Modal -->
+    <div class="modal" id="formModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Form Surat Masuk</h3>
+                <button class="modal-close" onclick="closeModal('formModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="suratForm" onsubmit="event.preventDefault(); saveForm();">
+                    <input type="hidden" id="editId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nomor Surat *</label>
+                            <input type="text" class="form-control" id="editNomor" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kategori *</label>
+                            <input type="text" class="form-control" id="editKategori" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Surat *</label>
+                            <input type="date" class="form-control" id="editTanggal" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Diterima *</label>
+                            <input type="date" class="form-control" id="editTerima" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pengirim *</label>
+                        <input type="text" class="form-control" id="editPengirim" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Perihal *</label>
+                        <textarea class="form-control" id="editPerihal" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Status *</label>
+                            <select class="form-control" id="editStatus" required>
+                                <option value="baru">Baru</option>
+                                <option value="diproses">Diproses</option>
+                                <option value="arsip">Arsip</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">File URL</label>
+                            <input type="url" class="form-control" id="editFile" placeholder="https://...">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('formModal')">Batal</button>
+                <button class="btn btn-primary" onclick="saveForm()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detail Surat Masuk</h3>
+                <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table style="width:100%;">
+                    <tr>
+                        <td><strong>Nomor Surat:</strong></td>
+                        <td id="detailNomor">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Surat:</strong></td>
+                        <td id="detailTanggal">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Diterima:</strong></td>
+                        <td id="detailTerima">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pengirim:</strong></td>
+                        <td id="detailPengirim">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kategori:</strong></td>
+                        <td id="detailKategori">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Perihal:</strong></td>
+                        <td id="detailPerihal">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status:</strong></td>
+                        <td id="detailStatus">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>File:</strong></td>
+                        <td id="detailFile">-</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('detailModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/surat-masuk.js"></script>
+</body>
+
+</html>

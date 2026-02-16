@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Arsip Sekolah</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-school"></i>
+                </div>
+                <h1>Sistem Arsip Sekolah</h1>
+                <p>Silakan login untuk melanjutkan</p>
+            </div>
+
+            <div class="auth-body">
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input 
+                                type="email" 
+                                class="form-control" 
+                                id="email" 
+                                placeholder="nama@sekolah.com" 
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="password" 
+                                placeholder="••••••••" 
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="remember" value="1">
+                        <label for="remember">Ingat saya</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Masuk
+                    </button>
+                </form>
+            </div>
+
+            <div class="auth-footer">
+                <p>Lupa password? <a href="#" id="resetPasswordLink">Reset Password</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- App Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Set loading state
+            setButtonLoading(loginBtn, true);
+            
+            try {
+                const result = await login(email, password);
+                
+                if (result.success) {
+                    showSuccess('Login berhasil! Mengalihkan...');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showError(result.error || 'Login gagal. Periksa email dan password Anda.');
+                    setButtonLoading(loginBtn, false);
+                }
+            } catch (error) {
+                showError('Terjadi kesalahan. Silakan coba lagi.');
+                setButtonLoading(loginBtn, false);
+            }
+        });
+
+        // Reset Password Link
+        document.getElementById('resetPasswordLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            const email = prompt('Masukkan email Anda:');
+            if (email) {
+                const result = await resetPassword(email);
+                if (result.success) {
+                    showSuccess(result.message);
+                } else {
+                    showError(result.error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
